@@ -1,0 +1,104 @@
+<div class="content-upload">
+  <div class="header">
+    <h2>Content Upload</h2>
+    <div class="actions">
+      <button class="btn-primary" (click)="fileInput.click()">+ Upload Video</button>
+      <input type="file" #fileInput accept="video/*" hidden (change)="onFileChosen($event)" />
+    </div>
+  </div>
+
+  <div *ngIf="previewUrl" class="upload-preview">
+    <video [src]="previewUrl" controls></video>
+    <div class="upload-info">
+      <p><strong>{{ fileName }}</strong></p>
+      <p>Duration: {{ videoDuration }}</p>
+      <button class="btn-primary" (click)="upload()">Upload</button>
+
+      <div *ngIf="uploadingProgress !== undefined" class="progress-container">
+        <div class="progress" [style.--progress]="uploadingProgress + '%'"></div>
+        <span>{{ uploadingProgress }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active">Video</button>
+    <button class="tab">Audio</button>
+    <button class="tab">Image</button>
+  </div>
+
+  <div class="filters">
+    <div class="left">
+      <select><option>Tags</option></select>
+      <select><option>Content Type</option></select>
+      <select><option>Last Month</option></select>
+      <input type="date" />
+      <select><option>Select Multiple</option></select>
+    </div>
+    <div class="right">
+      <button class="btn-outline">Export</button>
+    </div>
+  </div>
+
+  <div *ngIf="selectedFiles.length > 0" class="bulk-bar">
+    <span>{{ selectedFiles.length }} items selected</span>
+    <div class="bulk-actions">
+      <button class="btn-outline" (click)="deleteSelected()">🗑 Delete</button>
+      <button class="btn-outline" (click)="toggleAllVisibility()">👁 Visible all</button>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th><input type="checkbox" (change)="selectAll($event)" /></th>
+          <th>S.no</th>
+          <th>About Video</th>
+          <th>Tags Used</th>
+          <th>Size</th>
+          <th>Status</th>
+          <th>Uploaded Date</th>
+          <th>Converted</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let f of files; let i = index">
+          <td><input type="checkbox" [checked]="selectedFiles.includes(f.id)" (change)="selectFile(f.id, $event)" /></td>
+          <td>{{ i + 1 }}</td>
+          <td class="about">
+            <img [src]="f.thumbnail || 'assets/video-placeholder.jpg'" alt="thumb" />
+            <div>
+              <strong>{{ f.name }}</strong>
+              <div class="meta">
+                <span>⏱ {{ f.duration }}</span>
+                <a [href]="f.url" target="_blank" class="preview-link">Preview</a>
+              </div>
+            </div>
+          </td>
+          <td>{{ f.tags || 3 }}</td>
+          <td>{{ f.size }}</td>
+          <td>
+            <label class="switch">
+              <input type="checkbox" [checked]="f.status === 'Visible'" (change)="toggle(f)" />
+              <span class="slider"></span>
+            </label>
+            <span>{{ f.status }}</span>
+          </td>
+          <td>{{ f.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td><input type="checkbox" checked enabled /></td>
+          <td class="actions">
+            <button class="icon-btn" (click)="editFile(f)">✏️</button>
+            <button class="icon-btn" (click)="remove(f)">🗑</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="files.length === 0">
+          <td colspan="9" class="empty">No files found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
